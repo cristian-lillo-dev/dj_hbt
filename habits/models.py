@@ -8,6 +8,7 @@ class UserProfile(models.Model):
         on_delete=models.CASCADE,
         related_name='profile',
     )
+    bio = models.CharField(max_length=255, blank=True)
     timezone = models.CharField(max_length=64, default='UTC')
     daily_goal_reminder = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -31,6 +32,8 @@ class Habit(models.Model):
     )
     name = models.CharField(max_length=120)
     description = models.TextField(blank=True)
+    color = models.CharField(max_length=16, default='#3B82F6')
+    priority = models.PositiveSmallIntegerField(default=1)
     frequency = models.CharField(
         max_length=16,
         choices=FREQUENCY_CHOICES,
@@ -56,6 +59,7 @@ class HabitLog(models.Model):
     )
     date = models.DateField()
     completed = models.BooleanField(default=True)
+    duration_minutes = models.PositiveIntegerField(null=True, blank=True)
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -70,3 +74,18 @@ class HabitLog(models.Model):
 
     def __str__(self):
         return f'{self.habit.name} - {self.date}'
+
+
+class SandboxNote(models.Model):
+    """Entidad aislada sin relaciones con otros modelos para pruebas."""
+
+    title = models.CharField(max_length=120)
+    body = models.TextField(blank=True)
+    is_pinned = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.title
